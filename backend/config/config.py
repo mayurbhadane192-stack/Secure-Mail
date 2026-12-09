@@ -16,11 +16,13 @@ DEFAULT_DB_URI = f"sqlite:///{DEFAULT_DB_PATH}"
 
 class Config:
     SECRET_KEY = os.getenv('SECRET_KEY', 'securemail-dev-secret-key-change-in-production-2026')
-    # Always resolve relative sqlite URIs to absolute instance path
+    # Always resolve relative sqlite URIs to absolute instance path and normalize postgres://
     _env_db = os.getenv('DATABASE_URL', '')
+    if _env_db.startswith('postgres://'):
+        _env_db = _env_db.replace('postgres://', 'postgresql://', 1)
     SQLALCHEMY_DATABASE_URI = _env_db if (_env_db and not _env_db.endswith('securemail.db')) else DEFAULT_DB_URI
     SQLALCHEMY_TRACK_MODIFICATIONS = False
-    CORS_ORIGINS = os.getenv('CORS_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',')
+    CORS_ORIGINS = [o.strip() for o in os.getenv('CORS_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173').split(',') if o.strip()]
     DEBUG = os.getenv('FLASK_DEBUG', 'False').lower() in ('true', '1', 't')
 
 class DevelopmentConfig(Config):
